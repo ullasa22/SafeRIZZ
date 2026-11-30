@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | Spot the Scam Interactive Simulator{% endblock %}
+{% block page_heading %}Spot the Scam: Reality Simulator{% endblock %}
+{% block page_subheading %}Can you spot genuine payment messages versus dangerous fraud tactics? Test yourself.{% endblock %}
+
+{% block content %}
+<div class="white-card simulator-full-card">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Payment Fraud Reality Check</h3>
+      <p class="card-sub-gray">Can you identify real digital payment communications versus dangerous social engineering traps? Test your instincts.</p>
+    </div>
+    <div class="badge-pill-orange">5 Real-World Scenarios</div>
+  </div>
+
+  <!-- Quiz Progress Row -->
+  <div class="quiz-progress-row-sunset">
+    <span class="progress-lbl-dark" id="quiz-step-text">Scenario 1 of 5</span>
+    <div class="progress-track-sunset">
+      <div class="progress-fill-sunset" id="quiz-progress-fill" style="width: 20%;"></div>
+    </div>
+    <span class="score-pill-sunset">Score: <strong id="quiz-score-num" class="text-orange">0</strong> / 5</span>
+  </div>
+
+  <!-- Active Scenario Container -->
+  <div id="quiz-card-container" class="scenario-sunset-container">
+    <!-- Populated via simulator.js -->
+  </div>
+
+  <!-- Completion Card -->
+  <div id="quiz-completion-card" class="scenario-completion-sunset hidden">
+    <div class="completion-gold-trophy">🏆</div>
+    <h3 class="completion-headline">Assessment Completed!</h3>
+    <p class="completion-subtext" id="quiz-completion-message">You have finished the UPI Cyber Safety Assessment.</p>
+    <div class="completion-score-badge-wrap">
+      <span class="score-big-num" id="quiz-final-score">5 / 5</span>
+      <span class="rank-title-badge" id="quiz-rank-badge">SafeRIZZ Cyber Guardian</span>
+    </div>
+    <div style="margin-top: 1.5rem; display: flex; gap: 1rem; justify-content: center;">
+      <button type="button" id="quiz-restart-btn" class="sunset-black-pill-btn">Retake Simulator</button>
+      <a href="/upi" class="btn-action-pill" style="color: #111827; border: 1px solid #d1d5db;">Test Real UPI ID</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/simulator.js"></script>
+{% endblock %}

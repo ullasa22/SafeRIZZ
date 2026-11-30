@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | Community Watchlist & Fraud Registry{% endblock %}
+{% block page_heading %}Community Scam Watchlist & Registry{% endblock %}
+{% block page_subheading %}Search blacklisted UPI handles, report new digital fraud, and protect fellow citizens.{% endblock %}
+
+{% block content %}
+<!-- WATCHLIST TABLE CARD -->
+<div class="white-card watchlist-sunset-card">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Crowdsourced Suspicious Handles Registry</h3>
+      <p class="card-sub-gray">Public repository of reported VPAs and numbers cross-indexed with the real-time analyzer.</p>
+    </div>
+    <div class="badge-pill-orange">Updated Live</div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="watchlist-filter-row-sunset">
+    <div class="filter-search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="watchlist-search" class="sunset-input" placeholder="Search by handle, phone, or category...">
+    </div>
+    <select id="watchlist-category" class="sunset-select" style="max-width: 240px;">
+      <option value="All">All Categories</option>
+      <option value="Electricity Bill Phishing">Electricity Bill Phishing</option>
+      <option value="Fake Customer Care / Screen-Sharing">Customer Care / AnyDesk</option>
+      <option value="QR Code 'Scan to Receive' Scam">QR Code Scan Fraud</option>
+      <option value="Phishing / Lottery Reward Links">Lottery / Reward Link</option>
+      <option value="Part-Time Job / Telegram Task Scam">Telegram Task Scam</option>
+      <option value="Fake Refund Scam">Fake Refund Scam</option>
+      <option value="Impersonation Scam">Impersonation Scam</option>
+    </select>
+    <button type="button" id="watchlist-refresh-btn" class="sunset-btn-outline">Refresh</button>
+    <button type="button" id="watchlist-clear-all-btn" class="sunset-btn-outline text-danger" title="Clear all reported fraud entries">Clear All Reports</button>
+    <button type="button" id="watchlist-reset-btn" class="sunset-btn-outline" title="Reset to default demo entries">Reset Seed</button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive-sunset">
+    <table class="sunset-table">
+      <thead>
+        <tr>
+          <th>Reported UPI ID / VPA</th>
+          <th>Category</th>
+          <th>Channel</th>
+          <th>Reports</th>
+          <th>Severity</th>
+          <th>Demanded Amount</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="watchlist-tbody">
+        <!-- Populated via watchlist.js -->
+      </tbody>
+    </table>
+  </div>
+
+  <div id="watchlist-loading" class="table-empty-box hidden">
+    <div class="spinner"></div>
+    <span>Loading registry...</span>
+  </div>
+  <div id="watchlist-empty" class="table-empty-box hidden">
+    <p>No matching handles found.</p>
+  </div>
+</div>
+
+<!-- REPORT FORM CARD -->
+<div class="white-card report-sunset-card" id="report" style="margin-top: 1.75rem;">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black text-danger">Report a Suspicious / Fraudulent UPI ID</h3>
+      <p class="card-sub-gray">Protect other citizens by logging known scam handles and evidence details.</p>
+    </div>
+    <div class="badge-pill-danger">Public Defense</div>
+  </div>
+
+  <form id="report-fraud-form" class="sunset-form">
+    <div class="form-row-2">
+      <div class="form-group-wrap">
+        <label for="report-upi" class="form-label-dark">Fraudulent UPI ID / VPA <span class="text-danger">*</span></label>
+        <input type="text" id="report-upi" class="sunset-input" placeholder="e.g. scammer@okaxis" required>
+      </div>
+      <div class="form-group-wrap">
+        <label for="report-phone" class="form-label-dark">Associated Mobile Number</label>
+        <input type="tel" id="report-phone" class="sunset-input" placeholder="+91 98765 43210">
+      </div>
+    </div>
+
+    <div class="form-row-3">
+      <div class="form-group-wrap">
+        <label for="report-category" class="form-label-dark">Scam Category <span class="text-danger">*</span></label>
+        <select id="report-category" class="sunset-select" required>
+          <option value="Electricity Bill Phishing">Electricity Bill Phishing</option>
+          <option value="Fake Customer Care / Screen-Sharing">Fake Customer Care / AnyDesk</option>
+          <option value="QR Code 'Scan to Receive' Scam">QR Code 'Scan to Receive' Scam</option>
+          <option value="Phishing / Lottery Reward Links">Phishing / Lottery Reward Link</option>
+          <option value="Part-Time Job / Telegram Task Scam">Part-Time Telegram Task Scam</option>
+          <option value="Fake Refund Scam">Fake Refund Scam</option>
+          <option value="Impersonation Scam">Impersonation Scam</option>
+        </select>
+      </div>
+      <div class="form-group-wrap">
+        <label for="report-channel" class="form-label-dark">Contact Channel</label>
+        <select id="report-channel" class="sunset-select">
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="SMS">SMS Link</option>
+          <option value="Unknown Call">Unknown Call</option>
+          <option value="Telegram">Telegram</option>
+          <option value="OLX">OLX / Marketplace</option>
+        </select>
+      </div>
+      <div class="form-group-wrap">
+        <label for="report-amount" class="form-label-dark">Amount Demanded (₹)</label>
+        <input type="number" id="report-amount" class="sunset-input" placeholder="25000">
+      </div>
+    </div>
+
+    <div class="form-group-wrap">
+      <label for="report-desc" class="form-label-dark">Modus Operandi / Threat Notes</label>
+      <input type="text" id="report-desc" class="sunset-input" placeholder="Describe what the scammer told you...">
+    </div>
+
+    <div class="report-submit-bar" style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+      <button type="submit" id="report-submit-btn" class="sunset-btn-danger">Submit Fraud Report</button>
+    </div>
+  </form>
+</div>
+
+<!-- GOLDEN HOUR GUIDE -->
+<div class="white-card golden-sunset-card" style="margin-top: 1.75rem;">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">The Golden Hour Protocol (120 Minutes)</h3>
+      <p class="card-sub-gray">Follow this emergency checklist to freeze beneficiary bank accounts before funds are withdrawn.</p>
+    </div>
+    <div class="badge-pill-orange">1930 Protocol</div>
+  </div>
+
+  <div class="sunset-quad-grid" style="margin-top: 1rem;">
+    <div class="golden-step-sunset">
+      <div class="step-num-sunset">1</div>
+      <h4>Dial 1930</h4>
+      <p>Keep your transaction UTR number and beneficiary VPA ready for law enforcement dispatch.</p>
+    </div>
+    <div class="golden-step-sunset">
+      <div class="step-num-sunset">2</div>
+      <h4>Alert Your Bank</h4>
+      <p>Call the bank 24x7 fraud hotline to place an immediate debit freeze on your account.</p>
+    </div>
+    <div class="golden-step-sunset">
+      <div class="step-num-sunset">3</div>
+      <h4>Register at Portal</h4>
+      <p>Visit <a href="https://cybercrime.gov.in" target="_blank" class="text-orange underline">cybercrime.gov.in</a> to formalize the police complaint acknowledgement.</p>
+    </div>
+    <div class="golden-step-sunset">
+      <div class="step-num-sunset">4</div>
+      <h4>Preserve Proof</h4>
+      <p>Take screenshots of chat conversations, SMS timestamps, and UPI confirmation screens.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/watchlist.js"></script>
+{% endblock %}

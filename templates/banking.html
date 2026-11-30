@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | NetBanking & Account Safety Hub{% endblock %}
+{% block page_heading %}NetBanking & Account Safety{% endblock %}
+{% block page_subheading %}Detect NetBanking phishing URLs, TRAI SMS header spoofing, and remote-screen scams.{% endblock %}
+
+{% block content %}
+<div class="sunset-top-grid">
+
+  <!-- LEFT CARD: NETBANKING PHISHING ANALYZER -->
+  <div class="sunset-gradient-card overview-card">
+    <div class="card-glass-header">
+      <div>
+        <span class="card-caption">Credential Safety Analyzer</span>
+        <div class="card-big-stat">Phishing & SMS Inspector</div>
+        <div class="card-stat-pill">TRAI DLT Header Compliance</div>
+      </div>
+      <div class="card-header-actions">
+        <span class="filter-pill-white">NetBanking</span>
+      </div>
+    </div>
+
+    <!-- Interactive Banking Scanner Form -->
+    <form id="banking-scanner-form" class="sunset-form-on-gradient">
+      <div class="form-row-2">
+        <div class="form-group-wrap">
+          <label class="form-label-white">Target Bank Name</label>
+          <select id="bank-name-select" class="sunset-select-glass">
+            <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="Axis Bank">Axis Bank</option>
+            <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+            <option value="Bank of Baroda (BOB)">Bank of Baroda (BOB)</option>
+          </select>
+        </div>
+        <div class="form-group-wrap">
+          <label class="form-label-white">Incident Type</label>
+          <select id="banking-type-select" class="sunset-select-glass">
+            <option value="Phishing SMS with Link">Phishing SMS with Link</option>
+            <option value="Remote Screen Access">Remote Screen Access (AnyDesk / RustDesk)</option>
+            <option value="SIM Swap Fraud">SIM Swap / 5G Upgrade Trap</option>
+            <option value="Fake Customer Care Helpline">Fake Helpline on Google Maps</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group-wrap">
+          <label class="form-label-white">SMS Header or Sender Phone Number</label>
+          <input type="text" id="banking-sender-input" class="sunset-input-glass" placeholder="e.g. +91 98321 44510 or VM-HDFCBK">
+        </div>
+        <div class="form-group-wrap">
+          <label class="form-label-white">Suspicious URL / Web Link</label>
+          <input type="text" id="banking-url-input" class="sunset-input-glass" placeholder="e.g. sbi-pan-update.online, bit.ly/kyc">
+        </div>
+      </div>
+
+      <button type="submit" id="banking-scan-btn" class="btn-action-pill" style="width: auto; padding: 0.75rem 1.75rem; border-radius: 9999px;">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span>Inspect Banking Threat</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- RIGHT CARD: BANK FRAUD NODAL HOTLINES -->
+  <div class="sunset-gradient-card cards-card">
+    <div class="card-glass-header">
+      <div>
+        <span class="card-caption">Official Bank Hotlines</span>
+        <div class="card-big-stat">Instant Freeze</div>
+        <div class="card-stat-pill">Direct Law Enforcement Sync</div>
+      </div>
+    </div>
+
+    <div class="bank-hotlines-list">
+      <div class="hotline-item">
+        <span class="hotline-bank">SBI 24x7 Fraud:</span>
+        <a href="tel:1800111109" class="hotline-phone">1800 11 1109</a>
+      </div>
+      <div class="hotline-item">
+        <span class="hotline-bank">HDFC Bank Vigilance:</span>
+        <a href="tel:18002583838" class="hotline-phone">1800 258 3838</a>
+      </div>
+      <div class="hotline-item">
+        <span class="hotline-bank">ICICI Anti-Fraud:</span>
+        <a href="tel:18001080" class="hotline-phone">1800 1080</a>
+      </div>
+      <div class="hotline-item">
+        <span class="hotline-bank">Axis Bank Security:</span>
+        <a href="tel:18604195555" class="hotline-phone">1860 419 5555</a>
+      </div>
+    </div>
+
+    <div class="cards-action-row" style="margin-top: 1.25rem;">
+      <a href="tel:1930" class="btn-action-pill">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        <span>Dial 1930 Helpline</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- BANKING SCANNER RESULT MODAL / CONTAINER -->
+<div id="banking-result-container" class="white-card analyzer-card hidden" style="margin-top: 1.75rem;">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black" id="banking-res-title">Banking Threat Assessment</h3>
+      <p class="card-sub-gray">Evaluation against official TRAI header databases and legitimate bank URL registries.</p>
+    </div>
+    <div class="risk-badge-pill" id="banking-res-badge">
+      <span class="dot-indicator"></span>
+      <span id="banking-res-badge-text">HIGH RISK</span>
+    </div>
+  </div>
+
+  <div class="threat-score-bar-wrap">
+    <div class="score-display-flex">
+      <span>Threat Risk Score:</span>
+      <strong id="banking-res-score" class="text-orange" style="font-size: 1.5rem;">0 / 100</strong>
+    </div>
+  </div>
+
+  <div class="red-flags-block" style="margin-top: 1rem;">
+    <div class="flags-title-row">
+      <span>Detected Red Flags</span>
+      <span class="flags-badge-num" id="banking-res-count">0</span>
+    </div>
+    <div class="flags-list-scroll" id="banking-res-list"></div>
+  </div>
+
+  <div class="actions-block" style="margin-top: 1rem;">
+    <div class="actions-title">Immediate Emergency Instructions</div>
+    <ul class="actions-list" id="banking-res-actions"></ul>
+  </div>
+</div>
+
+<!-- BOTTOM GRID: 4 BANKING FRAUD ANATOMY CARDS -->
+<div class="sunset-quad-grid" style="margin-top: 1.75rem;">
+  <div class="white-card quad-card">
+    <div class="quad-header">
+      <span class="quad-title">Fake NetBanking Portals</span>
+      <span class="quad-icon">🌐</span>
+    </div>
+    <p style="font-size: 0.85rem; color: #4b5563; line-height: 1.5; margin: 0.5rem 0 1rem;">
+      Spoofed login pages replicating official bank portals. Fraudsters harvest customer ID, password, and transaction OTP.
+    </p>
+    <div class="quad-sub text-danger">Never type password on links from SMS</div>
+  </div>
+
+  <div class="white-card quad-card">
+    <div class="quad-header">
+      <span class="quad-title">AnyDesk / RustDesk</span>
+      <span class="quad-icon">🖥️</span>
+    </div>
+    <p style="font-size: 0.85rem; color: #4b5563; line-height: 1.5; margin: 0.5rem 0 1rem;">
+      Fraudsters impersonate bank technical support to convince users to download remote screen software and read live OTPs.
+    </p>
+    <div class="quad-sub text-danger">Banks NEVER ask for screen sharing</div>
+  </div>
+
+  <div class="white-card quad-card">
+    <div class="quad-header">
+      <span class="quad-title">SIM Swap Fraud</span>
+      <span class="quad-icon">📶</span>
+    </div>
+    <p style="font-size: 0.85rem; color: #4b5563; line-height: 1.5; margin: 0.5rem 0 1rem;">
+      Victims are tricked into sending an SMS to port their number. The scammer duplicates the SIM and intercepts bank OTPs.
+    </p>
+    <div class="quad-sub text-danger">Report sudden loss of mobile signal</div>
+  </div>
+
+  <div class="white-card quad-card">
+    <div class="quad-header">
+      <span class="quad-title">Google Maps Helpline</span>
+      <span class="quad-icon">📍</span>
+    </div>
+    <p style="font-size: 0.85rem; color: #4b5563; line-height: 1.5; margin: 0.5rem 0 1rem;">
+      Scammers edit Google Maps contact numbers for bank branches and ATMs to route calls to fraudulent call centers.
+    </p>
+    <div class="quad-sub text-danger">Always verify on bank passbook</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('banking-scanner-form');
+  const resultContainer = document.getElementById('banking-result-container');
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bank_name = document.getElementById('bank-name-select').value;
+      const incident_type = document.getElementById('banking-type-select').value;
+      const sender_header = document.getElementById('banking-sender-input').value.trim();
+      const url_link = document.getElementById('banking-url-input').value.trim();
+
+      const btn = document.getElementById('banking-scan-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Scanning threat...</span>';
+
+      try {
+        const res = await fetch('/api/analyze-banking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bank_name, incident_type, sender_header, url_link })
+        });
+        const data = await res.json();
+        if (data.success && data.analysis) {
+          const a = data.analysis;
+          resultContainer.classList.remove('hidden');
+          document.getElementById('banking-res-score').textContent = `${a.risk_score} / 100`;
+
+          const badge = document.getElementById('banking-res-badge');
+          const badgeText = document.getElementById('banking-res-badge-text');
+          badge.className = 'risk-badge-pill';
+          if (a.risk_badge === 'danger') {
+            badge.classList.add('badge-danger');
+            badgeText.textContent = 'CRITICAL THREAT';
+          } else if (a.risk_badge === 'caution') {
+            badge.classList.add('badge-caution');
+            badgeText.textContent = 'MODERATE RISK';
+          } else {
+            badge.classList.add('badge-safe');
+            badgeText.textContent = 'LOW RISK';
+          }
+
+          const listEl = document.getElementById('banking-res-list');
+          listEl.innerHTML = '';
+          document.getElementById('banking-res-count').textContent = a.triggered_rules.length;
+          a.triggered_rules.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'trigger-item';
+            div.innerHTML = `<strong>⚠️ ${r.title}</strong><p style="font-size:0.8rem;color:#4b5563;margin-top:2px;">${r.description}</p>`;
+            listEl.appendChild(div);
+          });
+
+          const actEl = document.getElementById('banking-res-actions');
+          actEl.innerHTML = '';
+          a.action_items.forEach(act => {
+            const li = document.createElement('li');
+            li.textContent = act;
+            actEl.appendChild(li);
+          });
+
+          resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+      } catch (err) {
+        showToast('Error inspecting banking threat.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Inspect Banking Threat</span>';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

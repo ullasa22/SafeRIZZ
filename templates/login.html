@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | Citizen Sign In & Registration{% endblock %}
+{% block page_heading %}Citizen Authentication Portal{% endblock %}
+{% block page_subheading %}Sign in to manage your protected bank accounts, view live fraud detection logs, and customize safety limits.{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 1.5rem auto 3rem;">
+
+  <!-- AUTHENTICATION CARD -->
+  <div class="white-card" style="box-shadow: 0 20px 45px rgba(0,0,0,0.08); border-radius: 26px; padding: 2.25rem 2rem;">
+
+    <!-- Brand / Sparkle Header -->
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 20px; background: #0f172a; margin-bottom: 0.85rem; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);">
+        <svg viewBox="0 0 24 24" style="width: 34px; height: 34px;">
+          <defs>
+            <linearGradient id="authSparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#c084fc" />
+            </linearGradient>
+          </defs>
+          <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#authSparkleGrad)" />
+        </svg>
+      </div>
+      <h2 style="font-size: 1.6rem; font-weight: 800; color: #0f172a; letter-spacing: -0.5px;">Welcome to Safe<span class="text-orange">RIZZ</span></h2>
+      <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">National Digital Payment Defense & Bank Security</p>
+    </div>
+
+    <!-- ONE-CLICK DEMO LOGIN BUTTON -->
+    <div style="background: rgba(56, 189, 248, 0.08); border: 1px dashed #38bdf8; border-radius: 16px; padding: 1rem; margin-bottom: 1.75rem; text-align: center;">
+      <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 700; color: #0284c7; margin-bottom: 0.35rem;">Quick Evaluation Mode</div>
+      <p style="font-size: 0.82rem; color: #475569; margin-bottom: 0.75rem;">One-click login with pre-populated verified bank accounts (HDFC, SBI, ICICI) & active fraud metrics.</p>
+      <button type="button" id="btn-demo-login" class="sunset-black-pill-btn" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #0284c7, #6366f1);">
+        <span>⚡ 1-Click Sign In as Emma Watson</span>
+      </button>
+    </div>
+
+    <!-- TAB SWITCHER: SIGN IN vs CREATE ACCOUNT -->
+    <div style="display: flex; background: #f1f5f9; padding: 4px; border-radius: 9999px; margin-bottom: 1.5rem;">
+      <button type="button" id="tab-login" class="auth-tab-btn auth-tab-active" style="flex: 1; padding: 0.6rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; border: none; cursor: pointer; transition: all 0.2s ease;">
+        Sign In
+      </button>
+      <button type="button" id="tab-register" class="auth-tab-btn" style="flex: 1; padding: 0.6rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; border: none; cursor: pointer; transition: all 0.2s ease; background: transparent; color: #64748b;">
+        Create Account
+      </button>
+    </div>
+
+    <!-- TAB 1: SIGN IN FORM -->
+    <form id="form-login" style="display: flex; flex-direction: column; gap: 1.1rem;">
+      <div class="form-group-wrap">
+        <label for="login-username" class="form-label-dark">Username or Email</label>
+        <input type="text" id="login-username" class="sunset-input" placeholder="e.g. emma or emma@saferizz.in" value="emma" required>
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="login-password" class="form-label-dark">Password</label>
+        <input type="password" id="login-password" class="sunset-input" placeholder="••••••••" value="password123" required>
+      </div>
+
+      <button type="submit" id="btn-login-submit" class="sunset-black-pill-btn w-full" style="justify-content: center; padding: 0.85rem; margin-top: 0.5rem;">
+        <span>Sign In to Dashboard →</span>
+      </button>
+    </form>
+
+    <!-- TAB 2: REGISTRATION FORM (HIDDEN BY DEFAULT) -->
+    <form id="form-register" class="hidden" style="display: flex; flex-direction: column; gap: 1.1rem;">
+      <div class="form-group-wrap">
+        <label for="reg-fullname" class="form-label-dark">Full Legal Name <span class="text-danger">*</span></label>
+        <input type="text" id="reg-fullname" class="sunset-input" placeholder="e.g. Ullas K or Emma Watson" required>
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="reg-username" class="form-label-dark">Choose Username <span class="text-danger">*</span></label>
+        <input type="text" id="reg-username" class="sunset-input" placeholder="e.g. ullas2026" required minlength="3">
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="reg-email" class="form-label-dark">Email Address <span class="text-danger">*</span></label>
+        <input type="email" id="reg-email" class="sunset-input" placeholder="name@example.com" required>
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="reg-phone" class="form-label-dark">Mobile Number (SMS Alerts)</label>
+        <input type="tel" id="reg-phone" class="sunset-input" placeholder="+91 98765 43210">
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="reg-password" class="form-label-dark">Create Password <span class="text-danger">*</span></label>
+        <input type="password" id="reg-password" class="sunset-input" placeholder="Min 6 characters" required minlength="6">
+      </div>
+
+      <button type="submit" id="btn-register-submit" class="sunset-black-pill-btn w-full" style="justify-content: center; padding: 0.85rem; margin-top: 0.5rem; background: linear-gradient(135deg, #10b981, #059669);">
+        <span>Create Account & Provision Wallet →</span>
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const tabLogin = document.getElementById('tab-login');
+  const tabRegister = document.getElementById('tab-register');
+  const formLogin = document.getElementById('form-login');
+  const formRegister = document.getElementById('form-register');
+  const demoBtn = document.getElementById('btn-demo-login');
+
+  // Tab switching
+  tabLogin.addEventListener('click', () => {
+    tabLogin.style.background = '#ffffff';
+    tabLogin.style.color = '#0f172a';
+    tabLogin.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+    tabRegister.style.background = 'transparent';
+    tabRegister.style.color = '#64748b';
+    tabRegister.style.boxShadow = 'none';
+
+    formLogin.classList.remove('hidden');
+    formRegister.classList.add('hidden');
+  });
+
+  tabRegister.addEventListener('click', () => {
+    tabRegister.style.background = '#ffffff';
+    tabRegister.style.color = '#0f172a';
+    tabRegister.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+    tabLogin.style.background = 'transparent';
+    tabLogin.style.color = '#64748b';
+    tabLogin.style.boxShadow = 'none';
+
+    formRegister.classList.remove('hidden');
+    formLogin.classList.add('hidden');
+  });
+
+  // Initialize login tab active style
+  tabLogin.style.background = '#ffffff';
+  tabLogin.style.color = '#0f172a';
+  tabLogin.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
+
+  // Demo Login
+  if (demoBtn) {
+    demoBtn.addEventListener('click', async () => {
+      demoBtn.disabled = true;
+      demoBtn.innerHTML = '<span>Logging in as Emma...</span>';
+      try {
+        const res = await fetch('/api/auth/demo-login', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || 'Logged in successfully!', 'success');
+          setTimeout(() => { window.location.href = '/accounts'; }, 600);
+        } else {
+          showToast(data.error || 'Demo login failed.', 'error');
+        }
+      } catch (err) {
+        showToast('Connection error.', 'error');
+      } finally {
+        demoBtn.disabled = false;
+        demoBtn.innerHTML = '<span>⚡ 1-Click Sign In as Emma Watson</span>';
+      }
+    });
+  }
+
+  // Handle Sign In Submit
+  formLogin.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const btn = document.getElementById('btn-login-submit');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span>Verifying credentials...</span>';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Signed in successfully!', 'success');
+        setTimeout(() => { window.location.href = '/accounts'; }, 600);
+      } else {
+        showToast(data.error || 'Invalid credentials.', 'error');
+      }
+    } catch (err) {
+      showToast('Connection error during sign-in.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Sign In to Dashboard →</span>';
+    }
+  });
+
+  // Handle Register Submit
+  formRegister.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const full_name = document.getElementById('reg-fullname').value.trim();
+    const username = document.getElementById('reg-username').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone_number = document.getElementById('reg-phone').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const btn = document.getElementById('btn-register-submit');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span>Creating secure account...</span>';
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name, username, email, phone_number, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message || 'Account created successfully!', 'success');
+        setTimeout(() => { window.location.href = '/accounts'; }, 800);
+      } else {
+        showToast(data.error || 'Registration failed.', 'error');
+      }
+    } catch (err) {
+      showToast('Connection error during registration.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Create Account & Provision Wallet →</span>';
+    }
+  });
+});
+</script>
+{% endblock %}

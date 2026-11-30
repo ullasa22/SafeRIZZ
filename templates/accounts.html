@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | Linked Bank Accounts & Wallet Defense{% endblock %}
+{% block page_heading %}My Bank Accounts & Safety Controls{% endblock %}
+{% block page_subheading %}Link your bank accounts, monitor UPI handles, set daily spending shields, and toggle emergency freezes.{% endblock %}
+
+{% block content %}
+<!-- ------------------------------------------------------------------------ -->
+<!-- TOP DUAL CARDS: PORTFOLIO SUMMARY & PRIMARY ACTIVE CARD                  -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="navy-top-grid">
+
+  <!-- LEFT CARD: COMBINED BANK PORTFOLIO -->
+  <div class="navy-gradient-card overview-card">
+    <div>
+      <div class="card-top-row">
+        <div>
+          <div class="card-caption-light">Total Protected Balance</div>
+          <div class="card-big-stat" id="portfolio-total-balance">
+            {% if portfolio and portfolio.total_balance %}
+              ₹ {{ "{:,.2f}".format(portfolio.total_balance) }}
+            {% else %}
+              ₹ 0.00
+            {% endif %}
+          </div>
+          <div class="card-delta-pill">
+            <span style="color: #4ade80;">● {{ accounts|length }} Linked Bank Accounts</span>
+            <span>•</span>
+            <span id="portfolio-frozen-count" style="color: {% if portfolio.frozen_accounts > 0 %}#f87171{% else %}#38bdf8{% endif %};">
+              {{ portfolio.frozen_accounts }} Frozen
+            </span>
+          </div>
+        </div>
+        <div>
+          <a href="#link-account-section" class="card-pill-btn-white" style="text-decoration: none;">
+            <span>+ Link Bank</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Defense Metrics Grid inside card -->
+    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 1.25rem; margin-top: 1.5rem;">
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">Active VPAs</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #fff; margin-top: 2px;">{{ accounts|length }}</div>
+        </div>
+        <div style="border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1);">
+          <div style="font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">NPCI Shield</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #38bdf8; margin-top: 2px;">24/7</div>
+        </div>
+        <div>
+          <div style="font-size: 0.72rem; text-transform: uppercase; color: #94a3b8; font-weight: 700;">Account Safety</div>
+          <div style="font-size: 1.35rem; font-weight: 800; color: #4ade80; margin-top: 2px;">100%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CARD: PRIMARY ACTIVE CARD VISUALIZATION -->
+  <div class="navy-gradient-card cards-card">
+    <div>
+      <div class="card-top-row">
+        <div>
+          <div class="card-caption-light">Primary Settlement Account</div>
+          <div class="card-big-stat" id="primary-bank-title">
+            {% if portfolio.primary_account %}
+              {{ portfolio.primary_account.bank_name }}
+            {% else %}
+              No Primary Bank
+            {% endif %}
+          </div>
+          <div class="card-delta-pill">
+            <span>UPI ID: <strong id="primary-upi-id" style="color: #38bdf8;">{{ portfolio.primary_account.upi_id if portfolio.primary_account else 'N/A' }}</strong></span>
+          </div>
+        </div>
+        <div>
+          {% if portfolio.primary_account %}
+            <button type="button" class="card-pill-btn-white" onclick="toggleFreeze({{ portfolio.primary_account.id }})" id="primary-freeze-btn" style="background: {% if portfolio.primary_account.is_frozen %}#ef4444{% else %}rgba(255,255,255,0.12){% endif %};">
+              <span>{% if portfolio.primary_account.is_frozen %}🔒 Locked{% else %}🛡️ Freeze UPI{% endif %}</span>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Action row -->
+      <div class="card-actions-row">
+        <a href="#link-account-section" class="btn-card-action">
+          <svg class="icon-xs text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Add Account</span>
+        </a>
+        <div class="action-swap-circle">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+        </div>
+        <a href="/upi" class="btn-card-action">
+          <svg class="icon-xs text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Analyze VPA</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Stacked Cards Graphic (Sunset Orange Card on Front) -->
+    <div class="navy-stacked-cards">
+      <div class="card-layer-2"></div>
+      <div class="card-layer-1"></div>
+      <div class="card-primary-front">
+        <div class="card-mask-num">
+          {% if portfolio.primary_account %}
+            •••• {{ portfolio.primary_account.account_number[-4:] }} &nbsp; {{ portfolio.primary_account.ifsc_code }}
+          {% else %}
+            •••• 9286 &nbsp; 08/32
+          {% endif %}
+        </div>
+        <div class="card-visa-brand">
+          {% if portfolio.primary_account and 'HDFC' in portfolio.primary_account.bank_name %}
+            HDFC
+          {% elif portfolio.primary_account and 'State' in portfolio.primary_account.bank_name %}
+            SBI
+          {% elif portfolio.primary_account and 'ICICI' in portfolio.primary_account.bank_name %}
+            ICICI
+          {% else %}
+            VISA
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- END TOP ROW -->
+
+
+<!-- ------------------------------------------------------------------------ -->
+<!-- SECTION: LINKED BANK ACCOUNTS GRID                                        -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="white-card" style="margin-bottom: 2rem;">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Verified Linked Bank Accounts ({{ accounts|length }})</h3>
+      <p class="card-sub-gray">Manage bank settlement handles, daily transfer caps, and emergency debit freeze status.</p>
+    </div>
+    <a href="#link-account-section" class="navy-black-pill-btn" style="text-decoration: none;">
+      <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span>Link New Bank Account</span>
+    </a>
+  </div>
+
+  <div class="bank-accounts-grid" id="accounts-card-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1.25rem;">
+    {% for acc in accounts %}
+      <div class="bank-acc-item-card {% if acc.is_frozen %}border-danger-glow{% endif %}" id="acc-card-{{ acc.id }}" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 1.5rem; position: relative; transition: all 0.2s ease;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: {% if 'HDFC' in acc.bank_name %}#004c8f{% elif 'State' in acc.bank_name %}#280071{% elif 'ICICI' in acc.bank_name %}#b82025{% else %}#1e293b{% endif %}; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem;">
+              {% if 'HDFC' in acc.bank_name %}HDFC{% elif 'State' in acc.bank_name %}SBI{% elif 'ICICI' in acc.bank_name %}ICICI{% elif 'Axis' in acc.bank_name %}AXIS{% else %}BANK{% endif %}
+            </div>
+            <div>
+              <h4 style="font-size: 1.05rem; font-weight: 700; color: #0f172a;">{{ acc.bank_name }}</h4>
+              <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">{{ acc.account_type }} Account</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.4rem; align-items: center;">
+            {% if acc.is_primary %}
+              <span class="badge-risk low" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">PRIMARY</span>
+            {% endif %}
+            <span class="badge-risk {% if acc.is_frozen %}high{% else %}low{% endif %}" id="badge-frozen-{{ acc.id }}" style="font-size: 0.7rem; padding: 0.2rem 0.5rem;">
+              {% if acc.is_frozen %}LOCKED{% else %}ACTIVE{% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.25rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+            <span style="font-size: 0.8rem; color: #64748b;">Account Number:</span>
+            <span style="font-size: 0.88rem; font-family: monospace; font-weight: 700; color: #1e293b;">•••• •••• {{ acc.account_number[-4:] }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+            <span style="font-size: 0.8rem; color: #64748b;">IFSC Code:</span>
+            <span style="font-size: 0.85rem; font-family: monospace; font-weight: 600; color: #1e293b;">{{ acc.ifsc_code }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+            <span style="font-size: 0.8rem; color: #64748b;">Linked UPI VPA:</span>
+            <span style="font-size: 0.85rem; font-family: monospace; font-weight: 700; color: #2563eb;">{{ acc.upi_id }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+            <span style="font-size: 0.8rem; color: #64748b;">Daily Safety Limit:</span>
+            <span style="font-size: 0.85rem; font-weight: 700; color: #16a34a;" id="limit-text-{{ acc.id }}">₹ {{ "{:,.2f}".format(acc.daily_limit) }}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px dashed #cbd5e1; margin-top: 0.5rem;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: #1e293b;">Available Balance:</span>
+            <span style="font-size: 1.15rem; font-weight: 800; color: #0f172a;">₹ {{ "{:,.2f}".format(acc.balance) }}</span>
+          </div>
+        </div>
+
+        <!-- Account Action Toolbar -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; pt-2; border-top: 1px solid #e2e8f0; padding-top: 0.85rem;">
+          <button type="button" class="sunset-btn-outline {% if acc.is_frozen %}text-green{% else %}text-danger{% endif %}" onclick="toggleFreeze({{ acc.id }})" id="btn-freeze-{{ acc.id }}" style="font-size: 0.78rem; padding: 0.4rem 0.75rem;">
+            {% if acc.is_frozen %}🔓 Unfreeze Account{% else %}🛡️ Freeze Debits{% endif %}
+          </button>
+          <button type="button" class="sunset-btn-outline" onclick="promptUpdateLimit({{ acc.id }}, {{ acc.daily_limit }})" style="font-size: 0.78rem; padding: 0.4rem 0.75rem;">
+            ⚙️ Edit Limit
+          </button>
+          {% if not acc.is_primary %}
+            <button type="button" class="sunset-btn-outline" onclick="setPrimary({{ acc.id }})" style="font-size: 0.78rem; padding: 0.4rem 0.75rem;">
+              ⭐ Set Primary
+            </button>
+            <button type="button" class="sunset-btn-outline text-danger" onclick="deleteAccount({{ acc.id }}, '{{ acc.bank_name }}')" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;" title="Unlink Account">
+              ✕
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<!-- ------------------------------------------------------------------------ -->
+<!-- SECTION: LINK NEW BANK ACCOUNT FORM                                      -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="white-card" id="link-account-section" style="margin-bottom: 2rem;">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Link a New Bank Account</h3>
+      <p class="card-sub-gray">Connect your savings or salary bank account with automated IFSC validation and fraud screening.</p>
+    </div>
+    <div class="badge-pill-orange">256-Bit Encrypted</div>
+  </div>
+
+  <form id="link-account-form" style="display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem;">
+    <div class="form-row-2">
+      <div class="form-group-wrap">
+        <label for="bank-name-input" class="form-label-dark">Select Bank Name <span class="text-danger">*</span></label>
+        <select id="bank-name-input" class="sunset-select" required>
+          <option value="" disabled selected>Choose your bank...</option>
+          <option value="State Bank of India">State Bank of India (SBI)</option>
+          <option value="HDFC Bank">HDFC Bank</option>
+          <option value="ICICI Bank">ICICI Bank</option>
+          <option value="Axis Bank">Axis Bank</option>
+          <option value="Punjab National Bank">Punjab National Bank (PNB)</option>
+          <option value="Bank of Baroda">Bank of Baroda</option>
+          <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+          <option value="Canara Bank">Canara Bank</option>
+          <option value="IndusInd Bank">IndusInd Bank</option>
+          <option value="Union Bank of India">Union Bank of India</option>
+        </select>
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="acc-type-input" class="form-label-dark">Account Type <span class="text-danger">*</span></label>
+        <select id="acc-type-input" class="sunset-select">
+          <option value="Savings">Savings Account</option>
+          <option value="Salary">Salary Account</option>
+          <option value="Current">Current / Business Account</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group-wrap">
+        <label for="acc-number-input" class="form-label-dark">Account Number <span class="text-danger">*</span></label>
+        <input type="password" id="acc-number-input" class="sunset-input" placeholder="Enter 9 to 18 digit account number" required minlength="9" maxlength="18">
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="acc-confirm-input" class="form-label-dark">Re-enter Account Number <span class="text-danger">*</span></label>
+        <input type="text" id="acc-confirm-input" class="sunset-input" placeholder="Confirm account number" required minlength="9" maxlength="18">
+      </div>
+    </div>
+
+    <div class="form-row-3">
+      <div class="form-group-wrap">
+        <label for="ifsc-code-input" class="form-label-dark">IFSC Code <span class="text-danger">*</span></label>
+        <input type="text" id="ifsc-code-input" class="sunset-input" placeholder="e.g. SBIN0001234, HDFC0000240" required maxlength="11" style="text-transform: uppercase;">
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="upi-vpa-input" class="form-label-dark">Linked UPI ID / VPA <span class="text-danger">*</span></label>
+        <input type="text" id="upi-vpa-input" class="sunset-input" placeholder="e.g. user@okhdfcbank" required>
+      </div>
+
+      <div class="form-group-wrap">
+        <label for="daily-limit-input" class="form-label-dark">Daily Safety Limit (₹)</label>
+        <input type="number" id="daily-limit-input" class="sunset-input" placeholder="25000" min="500" value="25000">
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="is-primary-input" style="width: 18px; height: 18px; cursor: pointer;">
+        <label for="is-primary-input" style="font-size: 0.85rem; color: #374151; cursor: pointer;">Set as my primary settlement account</label>
+      </div>
+
+      <button type="submit" id="btn-submit-link" class="sunset-black-pill-btn">
+        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Verify & Link Bank Account</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ------------------------------------------------------------------------ -->
+<!-- SECTION: RECENT BANK & UPI TRANSACTIONS                                  -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="white-card">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Recent Banking & Settlement Activity</h3>
+      <p class="card-sub-gray">Verified transaction stream linked to your protected bank accounts.</p>
+    </div>
+    <span class="badge-pill-orange">Real-Time Ledger</span>
+  </div>
+
+  <div class="transactions-list" style="margin-top: 1rem;">
+    {% for tx in transactions %}
+      <div class="tx-row-item">
+        <div class="tx-left-col">
+          <div class="tx-logo-circle" style="color: {% if tx.amount > 0 %}#16a34a{% else %}#ef4444{% endif %};">
+            {% if tx.amount > 0 %}📥{% else %}📤{% endif %}
+          </div>
+          <div>
+            <div class="tx-name">{{ tx.title }}</div>
+            <div class="tx-time">{{ tx.tx_time or 'Recently' }} • {{ tx.category }}</div>
+          </div>
+        </div>
+        <span class="tx-status-pill {% if tx.status == 'Completed' %}pill-completed{% else %}pill-progress{% endif %}">{{ tx.status }}</span>
+        <span class="tx-card-mask">{{ tx.bank_name or 'HDFC Bank' }} (•••• {{ tx.account_number[-4:] if tx.account_number else '9286' }})</span>
+        <span class="tx-amount {% if tx.amount > 0 %}pos{% else %}neg{% endif %}">
+          {% if tx.amount > 0 %}+₹ {{ "{:,.2f}".format(tx.amount) }}{% else %}-₹ {{ "{:,.2f}".format(tx.amount|abs) }}{% endif %}
+        </span>
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 2rem; color: #64748b;">No recent transactions on file.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('link-account-form');
+  const submitBtn = document.getElementById('btn-submit-link');
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const bank_name = document.getElementById('bank-name-input').value;
+      const account_number = document.getElementById('acc-number-input').value.trim();
+      const confirm_account_number = document.getElementById('acc-confirm-input').value.trim();
+      const ifsc_code = document.getElementById('ifsc-code-input').value.trim().toUpperCase();
+      const account_type = document.getElementById('acc-type-input').value;
+      const upi_id = document.getElementById('upi-vpa-input').value.trim().toLowerCase();
+      const daily_limit = parseFloat(document.getElementById('daily-limit-input').value) || 25000;
+      const is_primary = document.getElementById('is-primary-input').checked;
+
+      if (account_number !== confirm_account_number) {
+        showToast('Account numbers do not match. Please re-check.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Verifying IFSC & Security...</span>';
+
+      try {
+        const res = await fetch('/api/accounts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bank_name,
+            account_number,
+            confirm_account_number,
+            ifsc_code,
+            account_type,
+            upi_id,
+            daily_limit,
+            balance: 50000.0,
+            is_primary
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || 'Bank account successfully linked!', 'success');
+          setTimeout(() => window.location.reload(), 1000);
+        } else {
+          showToast(data.error || 'Failed to link bank account.', 'error');
+        }
+      } catch (err) {
+        showToast('Connection error while linking account.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Verify & Link Bank Account</span>';
+      }
+    });
+  }
+});
+
+// Emergency Freeze toggle helper
+window.toggleFreeze = async function(accountId) {
+  try {
+    const res = await fetch(`/api/accounts/${accountId}/freeze`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, data.is_frozen ? 'error' : 'success');
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      showToast(data.error || 'Failed to update account freeze state.', 'error');
+    }
+  } catch (err) {
+    showToast('Error communicating with server.', 'error');
+  }
+};
+
+// Set as primary account helper
+window.setPrimary = async function(accountId) {
+  try {
+    const res = await fetch(`/api/accounts/${accountId}/primary`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'success');
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      showToast(data.error || 'Failed to set primary account.', 'error');
+    }
+  } catch (err) {
+    showToast('Error communicating with server.', 'error');
+  }
+};
+
+// Update daily limit helper
+window.promptUpdateLimit = async function(accountId, currentLimit) {
+  const newLimitStr = prompt('Enter new daily UPI spending limit (in ₹):', currentLimit);
+  if (!newLimitStr) return;
+  const newLimit = parseFloat(newLimitStr);
+  if (isNaN(newLimit) || newLimit < 500) {
+    showToast('Minimum safety limit is ₹500.', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/accounts/${accountId}/limit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ limit: newLimit })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'success');
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      showToast(data.error || 'Failed to update limit.', 'error');
+    }
+  } catch (err) {
+    showToast('Error communicating with server.', 'error');
+  }
+};
+
+// Unlink bank account helper
+window.deleteAccount = async function(accountId, bankName) {
+  if (!confirm(`Are you sure you want to unlink your ${bankName} account from SafeRIZZ?`)) return;
+
+  try {
+    const res = await fetch(`/api/accounts/${accountId}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'info');
+      setTimeout(() => window.location.reload(), 800);
+    } else {
+      showToast(data.error || 'Failed to unlink account.', 'error');
+    }
+  } catch (err) {
+    showToast('Error communicating with server.', 'error');
+  }
+};
+</script>
+{% endblock %}

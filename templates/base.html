@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SafeRIZZ | National Digital Payment Defense Dashboard{% endblock %}</title>
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="navy-bg">
+
+  <!-- TOP EMERGENCY HELPLINE CALLOUT STRIP -->
+  <aside class="navy-emergency-bar" role="banner">
+    <div class="emergency-bar-inner">
+      <div class="emergency-left">
+        <span class="emergency-pulse-beacon"></span>
+        <span class="emergency-badge-text">EMERGENCY HELPLINE 1930</span>
+        <span>Defrauded or suspicious of an active payment?</span>
+        <a href="tel:1930" class="emergency-pill-action">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          Call 1930 (Toll Free)
+        </a>
+      </div>
+      <div class="emergency-right">
+        <span>Golden Hour Protocol: Act within 120 mins to freeze funds</span>
+        <span>•</span>
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="emergency-gov-link">cybercrime.gov.in &gt;</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN FLOATING WHITE CANVAS FRAME (ROUNDED 40px CONTAINER) -->
+  <div class="navy-canvas-frame">
+
+    <!-- TOP HEADER NAVIGATION (MATCHING TEMPLATE TOP BAR) -->
+    <header class="navy-nav-header">
+      <!-- Left: Glowing Sparkle Star Logo & Brand Name -->
+      <a href="/" class="navy-brand">
+        <svg viewBox="0 0 24 24" class="sparkle-icon">
+          <defs>
+            <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#c084fc" />
+            </linearGradient>
+          </defs>
+          <path d="M12 0L14.7 9.3L24 12L14.7 14.7L12 24L9.3 14.7L0 12L9.3 9.3L12 0Z" fill="url(#sparkleGrad)" />
+        </svg>
+        <span class="navy-brand-name">Safe<span class="text-orange">RIZZ</span></span>
+      </a>
+
+      <!-- Center: Pill Navigation Switcher (UPI Defense, Bank Accounts, Banking Safety, Cards & Loans, Simulator, Watchlist) -->
+      <nav class="navy-pill-nav" aria-label="Portal Navigation">
+        <a href="/upi" class="nav-pill-item {% if active_page == 'upi' %}pill-item-active{% endif %}">
+          UPI Defense
+        </a>
+        <a href="/accounts" class="nav-pill-item {% if active_page == 'accounts' %}pill-item-active{% endif %}">
+          Bank Accounts
+        </a>
+        <a href="/banking" class="nav-pill-item {% if active_page == 'banking' %}pill-item-active{% endif %}">
+          Banking Safety
+        </a>
+        <a href="/cards" class="nav-pill-item {% if active_page == 'cards' %}pill-item-active{% endif %}">
+          Cards & Loans
+        </a>
+        <a href="/simulator" class="nav-pill-item {% if active_page == 'simulator' %}pill-item-active{% endif %}">
+          Scam Simulator
+        </a>
+        <a href="/watchlist" class="nav-pill-item {% if active_page == 'watchlist' %}pill-item-active{% endif %}">
+          Watchlist & Report
+        </a>
+      </nav>
+
+      <!-- Right: Search, Notification Bell & User Profile Dropdown -->
+      <div class="navy-header-actions" style="position: relative;">
+        <button type="button" class="circle-icon-btn" title="Quick Search" onclick="triggerHeaderSearch()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button type="button" class="circle-icon-btn" id="alerts-toggle-btn" title="Recent Alerts" onclick="toggleHeaderAlerts()">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="badge-dot"></span>
+        </button>
+
+        {% if current_user %}
+          <!-- Logged In User Pill / Avatar -->
+          <div class="user-profile-trigger" id="user-profile-btn" onclick="toggleUserProfile()" title="Account Options" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; padding: 4px 10px 4px 4px; background: #f1f5f9; border-radius: 9999px; border: 1px solid #e2e8f0;">
+            <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.85rem; background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff;">
+              <span>{{ current_user.full_name[:1] }}</span>
+            </div>
+            <span style="font-size: 0.82rem; font-weight: 700; color: #1e293b; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ current_user.full_name.split()[0] }}
+            </span>
+            <svg class="icon-xxs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+
+          <!-- User Profile Dropdown Popover -->
+          <div id="header-user-dropdown" class="header-alerts-popover hidden" style="width: 260px; right: 0;">
+            <div class="popover-header" style="border-bottom: 1px solid #f1f5f9; padding-bottom: 0.65rem;">
+              <div>
+                <strong style="font-size: 0.9rem; color: #0f172a; display: block;">{{ current_user.full_name }}</strong>
+                <span style="font-size: 0.76rem; color: #64748b;">@{{ current_user.username }}</span>
+              </div>
+              <span class="badge-risk low" style="font-size: 0.7rem;">VERIFIED</span>
+            </div>
+            <div style="padding: 0.75rem 0.5rem; border-bottom: 1px solid #f1f5f9;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Protected Balance</div>
+              <div style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-top: 2px;">
+                ₹ {{ "{:,.2f}".format(current_user.portfolio.total_balance if current_user.portfolio else 0) }}
+              </div>
+              <div style="font-size: 0.74rem; color: #16a34a; font-weight: 600; margin-top: 2px;">
+                ● {{ current_user.portfolio.total_accounts if current_user.portfolio else 0 }} Linked Accounts
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.5rem;">
+              <a href="/accounts" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.65rem; border-radius: 8px; color: #1e293b; text-decoration: none; font-size: 0.82rem; font-weight: 600; background: #f8fafc;">
+                <span>💳 Manage Bank Accounts</span>
+              </a>
+              <button type="button" onclick="handleSignOut()" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.65rem; border-radius: 8px; color: #b91c1c; background: #fee2e2; border: none; font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: left; width: 100%;">
+                <span>🚪 Sign Out</span>
+              </button>
+            </div>
+          </div>
+        {% else %}
+          <!-- Guest: Sign In Button -->
+          <a href="/login" class="navy-black-pill-btn" style="text-decoration: none; padding: 0.45rem 1rem; font-size: 0.82rem;">
+            <span>Sign In</span>
+          </a>
+        {% endif %}
+
+        <!-- Alerts Dropdown Popover -->
+        <div id="header-alerts-dropdown" class="header-alerts-popover hidden">
+          <div class="popover-header">
+            <strong style="font-size: 0.85rem; color: #0f172a;">🚨 Active Threat Feeds</strong>
+            <span class="badge-risk high">LIVE</span>
+          </div>
+          <div class="popover-item">
+            <div style="font-weight: 700; color: #ef4444;">⚡ Utility Cut SMS Phishing</div>
+            <div style="color: #64748b;">Spike in fake electricity bill disconnection messages.</div>
+          </div>
+          <div class="popover-item">
+            <div style="font-weight: 700; color: #f97316;">📞 Fake Bank Care AnyDesk</div>
+            <div style="color: #64748b;">Remote screen-sharing harvesting OTPs.</div>
+          </div>
+          <div class="popover-item" style="border: none;">
+            <div style="font-weight: 700; color: #6366f1;">📲 OLX Scan to Receive Scam</div>
+            <div style="color: #64748b;">Remember: PIN is strictly for paying, never for receiving.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO GREETING & REPORT BUTTON BAR (Matching "Welcome Back, Emma!") -->
+    <div class="navy-greeting-bar">
+      <div>
+        <span class="greeting-kicker">Take control of your digital payment safety with real-time insights</span>
+        <div style="display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap;">
+          <h1 class="greeting-headline">{% block page_heading %}Welcome Back, {{ current_user.full_name if current_user else 'Citizen' }}!{% endblock %}</h1>
+          <span class="badge-risk low" style="font-size: 0.82rem; padding: 0.3rem 0.85rem;">🛡️ SafeRIZZ Defense</span>
+        </div>
+      </div>
+      <div>
+        <a href="/watchlist#report" class="navy-black-pill-btn">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Report Fraud</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- MAIN PAGE CONTENT BLOCK -->
+    <main class="navy-main-body">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="navy-footer">
+      <div>
+        <strong>SafeRIZZ National Defense Portal</strong> — Real-time heuristic digital payment risk assessment for Indian citizens.
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span>Helpline: <strong class="text-orange">1930</strong></span>
+        <span>•</span>
+        <a href="https://cybercrime.gov.in" target="_blank" rel="noopener" style="color: #6366f1; text-decoration: none; font-weight: 600;">cybercrime.gov.in</a>
+        <span>•</span>
+        <span>RBI & NPCI UPI Safety Compliant</span>
+      </div>
+    </footer>
+
+  </div><!-- END NAVY CANVAS FRAME -->
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- CORE APP SCRIPTS -->
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

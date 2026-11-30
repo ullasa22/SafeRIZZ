@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}SafeRIZZ | UPI Defense & Real-Time Risk Analyzer{% endblock %}
+{% block page_heading %}Welcome Back, Citizen!{% endblock %}
+
+{% block content %}
+<!-- ------------------------------------------------------------------------ -->
+<!-- TOP ROW: TWO DEEP BLUE / NAVY GRADIENT CARDS (EXACT MATCH TO TEMPLATE!)  -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="navy-top-grid">
+
+  <!-- LEFT CARD: OVERVIEW & BAR GRAPH (MATCHING $1,842.56 IN TEMPLATE) -->
+  <div class="navy-gradient-card overview-card">
+    <div>
+      <div class="card-top-row">
+        <div>
+          <div class="card-caption-light">Overview</div>
+          <div class="card-big-stat" id="stat-hero-safe">$1,842.56</div>
+          <div class="card-delta-pill">
+            <span>↗ 2.46% this month</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <div class="card-pill-btn-white" onclick="showToast('Viewing annual fraud velocity dataset.', 'info')">
+            <span>Year</span>
+            <svg class="icon-xxs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <button type="button" class="card-pill-btn-white" title="Export" onclick="showToast('Report downloaded to device.', 'info')">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dense Vertical Bar Graph with Floating April Tooltip -->
+    <div class="overview-chart-wrapper">
+      <!-- Floating Tooltip (Matching $1,548.24 for April 2026 in template!) -->
+      <div class="floating-tooltip-bubble">
+        <div class="tooltip-top-row">
+          <span class="tooltip-amount">$1,548.24</span>
+          <span class="tooltip-chip">↗ 2.46%</span>
+        </div>
+        <span class="tooltip-date">for April 2026</span>
+        <div class="tooltip-pin-line"></div>
+        <div class="tooltip-pin-dot"></div>
+      </div>
+
+      <!-- Dense Vertical Bars SVG -->
+      <svg class="dense-bars-svg" viewBox="0 0 480 120" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="barDenseGrad" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="20">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="50%" stop-color="#818cf8" />
+            <stop offset="100%" stop-color="#c084fc" />
+          </linearGradient>
+        </defs>
+        <!-- Background grid lines -->
+        <line x1="0" y1="30" x2="480" y2="30" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+        <line x1="0" y1="70" x2="480" y2="70" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+        
+        <!-- Dense Vertical Frequency Lines across all 12 Months -->
+        <g>
+          <!-- Jan -->
+          <rect x="12" y="70" width="2.6" height="40" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="19" y="55" width="2.6" height="55" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="26" y="65" width="2.6" height="45" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="33" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="40" y="58" width="2.6" height="52" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Feb -->
+          <rect x="52" y="60" width="2.6" height="50" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="59" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="66" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="73" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="80" y="48" width="2.6" height="62" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Mar -->
+          <rect x="92" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="99" y="30" width="2.6" height="80" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="106" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="113" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="120" y="42" width="2.6" height="68" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Apr (Highlighted Active Pin Bar!) -->
+          <rect x="132" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="139" y="25" width="2.6" height="85" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="146.5" y="20" width="3.2" height="90" rx="1.6" fill="#ffffff" />
+          <circle cx="148.1" cy="20" r="3.5" fill="#ffffff" stroke="#818cf8" stroke-width="2" />
+          <line x1="148.1" y1="20" x2="148.1" y2="0" stroke="rgba(255,255,255,0.4)" stroke-dasharray="2,2" />
+          <rect x="155" y="30" width="2.6" height="80" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="162" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- May -->
+          <rect x="172" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="179" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="186" y="55" width="2.6" height="55" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="193" y="48" width="2.6" height="62" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="200" y="38" width="2.6" height="72" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Jun -->
+          <rect x="212" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="219" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="226" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="233" y="42" width="2.6" height="68" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="240" y="32" width="2.6" height="78" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Jul -->
+          <rect x="252" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="259" y="25" width="2.6" height="85" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="266" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="273" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="280" y="30" width="2.6" height="80" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Aug -->
+          <rect x="292" y="55" width="2.6" height="55" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="299" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="306" y="60" width="2.6" height="50" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="313" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="320" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Sep -->
+          <rect x="332" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="339" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="346" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="353" y="38" width="2.6" height="72" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="360" y="48" width="2.6" height="62" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Oct -->
+          <rect x="372" y="40" width="2.6" height="70" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="379" y="30" width="2.6" height="80" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="386" y="45" width="2.6" height="65" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="393" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="400" y="52" width="2.6" height="58" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Nov -->
+          <rect x="412" y="60" width="2.6" height="50" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="419" y="50" width="2.6" height="60" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="426" y="65" width="2.6" height="45" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="433" y="42" width="2.6" height="68" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="440" y="55" width="2.6" height="55" rx="1.3" fill="url(#barDenseGrad)" />
+
+          <!-- Dec -->
+          <rect x="452" y="35" width="2.6" height="75" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="459" y="25" width="2.6" height="85" rx="1.3" fill="url(#barDenseGrad)" />
+          <rect x="466" y="20" width="3" height="90" rx="1.5" fill="#ffffff" />
+          <rect x="473" y="32" width="2.6" height="78" rx="1.3" fill="url(#barDenseGrad)" />
+        </g>
+      </svg>
+
+      <div class="month-labels-row">
+        <span>Jan</span><span>Feb</span><span>Mar</span><span style="color:#fff; font-weight:700;">Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CARD: CREDIT CARDS & STACKED SUNSET ORANGE CARD (MATCHING $1,038.47 IN TEMPLATE) -->
+  <div class="navy-gradient-card cards-card">
+    <div>
+      <div class="card-top-row">
+        <div>
+          <div class="card-caption-light">Credit Cards</div>
+          <div class="card-big-stat">$1,038.47</div>
+          <div class="card-delta-pill">
+            <span>↗ 2.46% this month</span>
+          </div>
+        </div>
+        <div>
+          <a href="/accounts" class="card-pill-btn-white" style="text-decoration: none;" title="Manage Bank Accounts">
+            <span>All Cards</span>
+            <span>+</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Deposit & Withdraw with Center Swap -->
+      <div class="card-actions-row">
+        <a href="#analyzer-section" class="btn-card-action">
+          <svg class="icon-xs text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+          <span>Deposit</span>
+        </a>
+        <div class="action-swap-circle">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+        </div>
+        <a href="#analyzer-section" class="btn-card-action">
+          <svg class="icon-xs text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="17" y1="7" x2="7" y2="17"></line><polyline points="17 17 7 17 7 7"></polyline></svg>
+          <span>Withdraw</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Stacked Cards Graphic (Sunset Orange Card with VISA on Front!) -->
+    <div class="navy-stacked-cards">
+      <div class="card-layer-2"></div>
+      <div class="card-layer-1"></div>
+      <div class="card-primary-front">
+        <div class="card-mask-num">
+          {% if portfolio and portfolio.primary_account %}
+            •••• {{ portfolio.primary_account.account_number[-4:] }} &nbsp; 08/32
+          {% else %}
+            •••• 9286 &nbsp; 08/32
+          {% endif %}
+        </div>
+        <div class="card-visa-brand">
+          {% if portfolio and portfolio.primary_account and 'HDFC' in portfolio.primary_account.bank_name %}
+            HDFC
+          {% elif portfolio and portfolio.primary_account and 'State' in portfolio.primary_account.bank_name %}
+            SBI
+          {% elif portfolio and portfolio.primary_account and 'ICICI' in portfolio.primary_account.bank_name %}
+            ICICI
+          {% else %}
+            VISA
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- END TOP DUAL GRADIENT CARDS -->
+
+
+<!-- ------------------------------------------------------------------------ -->
+<!-- REAL-TIME UPI FRAUD RISK ANALYZER (FULL WIDTH CONTAINER)                  -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="analyzer-full-card" id="analyzer-section">
+  <div class="card-header-row">
+    <div>
+      <h3 class="card-title-black">Real-Time UPI Fraud Risk Analyzer</h3>
+      <p class="card-sub-gray">Evaluate recipient VPA handles, collect request risks, time anomalies, and community blacklists.</p>
+    </div>
+    <span class="badge-pill-orange">Rule & Heuristic Engine</span>
+  </div>
+
+  <div class="analyzer-split-grid">
+
+    <!-- LEFT: FORM INPUTS -->
+    <div class="analyzer-form-col">
+      <form id="analyzer-form">
+        <div class="form-group-wrap">
+          <label for="analyzer-upi" class="form-label-dark">Recipient UPI ID / VPA <span class="text-danger">*</span></label>
+          <input type="text" id="analyzer-upi" class="sunset-input" placeholder="e.g. electricity.bill.desk@okaxis, refund.paytm@ybl" required>
+          <div class="sample-chips-row">
+            <span class="chip-lbl">Try presets:</span>
+            <button type="button" class="sample-chip" id="preset-electricity">⚡ Power Cut SMS</button>
+            <button type="button" class="sample-chip" id="preset-collect">📞 Fake Care Collect</button>
+            <button type="button" class="sample-chip" id="preset-safe">🍔 Swiggy Merchant</button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group-wrap">
+            <label for="analyzer-amount" class="form-label-dark">Amount (₹) <span class="text-danger">*</span></label>
+            <input type="number" id="analyzer-amount" class="sunset-input" placeholder="15000" min="1" required>
+          </div>
+          <div class="form-group-wrap">
+            <label for="analyzer-type" class="form-label-dark">Transaction Mode <span class="text-danger">*</span></label>
+            <select id="analyzer-type" class="sunset-select">
+              <option value="Collect Request">Collect Request (Inbound)</option>
+              <option value="QR Scan">QR Code Scan (OLX / printed)</option>
+              <option value="Refund Link">External Web / SMS Refund</option>
+              <option value="P2P Transfer">P2P Transfer (Direct send)</option>
+              <option value="Merchant Pay">Merchant Pay (Store checkout)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group-wrap">
+            <label for="analyzer-channel" class="form-label-dark">Source Channel</label>
+            <select id="analyzer-channel" class="sunset-select">
+              <option value="SMS">SMS / Smishing Link</option>
+              <option value="Unknown Call">Unknown Call (AnyDesk)</option>
+              <option value="WhatsApp">WhatsApp Message / QR</option>
+              <option value="Telegram">Telegram Channel / Job</option>
+              <option value="OLX">OLX / Marketplace</option>
+              <option value="Verified App">Verified Banking App</option>
+            </select>
+          </div>
+          <div class="form-group-wrap">
+            <label for="analyzer-time" class="form-label-dark">Time of Day</label>
+            <select id="analyzer-time" class="sunset-select">
+              <option value="Afternoon">Afternoon (12PM - 5PM)</option>
+              <option value="Morning">Morning (6AM - 12PM)</option>
+              <option value="Evening">Evening (5PM - 11PM)</option>
+              <option value="Late Night">Late Night (11PM - 5AM)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group-wrap">
+          <label for="analyzer-context" class="form-label-dark">Threat Note / SMS Context</label>
+          <input type="text" id="analyzer-context" class="sunset-input" placeholder="e.g. 'Pay within 15 mins or electricity cut', 'Enter PIN to receive Rs 15000'">
+        </div>
+
+        <button type="submit" id="analyzer-submit-btn" class="sunset-black-pill-btn w-full">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Evaluate Transaction Risk</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- RIGHT: DYNAMIC OUTPUT PANEL -->
+    <div class="analyzer-output-col">
+      <!-- Empty Awaiting State -->
+      <div id="analyzer-empty-state" style="text-align: center; padding: 3rem 1.5rem; background: #f8fafc; border-radius: 18px; border: 1px dashed #cbd5e1;">
+        <div style="font-size: 2.8rem; margin-bottom: 0.5rem;">🛡️</div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.35rem;">Awaiting Analysis</h4>
+        <p style="font-size: 0.85rem; color: #64748b; max-width: 380px; margin: 0 auto;">
+          Fill in the transaction parameters on the left or click a preset to evaluate risk heuristics, NPCI rules, and community blacklists.
+        </p>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="analyzer-result-panel" class="output-result-panel hidden">
+        <div class="result-header-flex">
+          <div>
+            <span class="vpa-lbl">Target Recipient VPA</span>
+            <div id="res-upi-id" class="vpa-id-text">user@okaxis</div>
+          </div>
+          <div id="res-badge" class="risk-badge-pill badge-danger">
+            <span id="res-badge-text">HIGH RISK</span>
+          </div>
+        </div>
+
+        <!-- Gauge Center Box -->
+        <div class="gauge-center-box">
+          <div class="gauge-meter-wrapper">
+            <svg viewBox="0 0 160 160" class="gauge-svg">
+              <circle cx="80" cy="80" r="60" class="gauge-bg-ring" />
+              <circle cx="80" cy="80" r="60" id="gauge-circle" class="gauge-fill-ring" stroke-dasharray="377" stroke-dashoffset="377" />
+            </svg>
+            <div class="gauge-score-label">
+              <span class="gauge-score-number" id="res-score">0</span>
+              <span class="gauge-score-max">/ 100</span>
+            </div>
+          </div>
+          <div id="res-verdict-summary" class="verdict-summary-text">
+            Evaluating transaction risk parameters...
+          </div>
+        </div>
+
+        <!-- Community Blacklist Match Alert -->
+        <div id="res-community-alert" class="community-flag-alert hidden">
+          <strong>⚠️ COMMUNITY BLACKLIST MATCH:</strong>
+          <span id="res-community-desc">Reported multiple times by citizens.</span>
+        </div>
+
+        <!-- Triggered Red Flags -->
+        <div class="red-flags-block">
+          <div class="flags-title-row">
+            <span>Triggered Red Flags</span>
+            <span id="res-triggers-count" class="flags-badge-num">0</span>
+          </div>
+          <div id="res-triggers-list" class="red-flags-list"></div>
+        </div>
+
+        <!-- Defensive Actions -->
+        <div class="actions-block">
+          <div class="actions-title">Defensive Next Steps</div>
+          <ul id="res-actions-list" class="actions-list"></ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- END REAL-TIME ANALYZER -->
+
+
+<!-- ------------------------------------------------------------------------ -->
+<!-- BOTTOM ROW: RECENT TRANSACTIONS + QUAD CARDS (EXACT MATCH TO TEMPLATE!)  -->
+<!-- ------------------------------------------------------------------------ -->
+<div class="navy-bottom-grid">
+
+  <!-- LEFT: RECENT TRANSACTIONS (MATCHING ADOBE CREATIVE CLOUD, STRIPE IN TEMPLATE) -->
+  <div class="white-card">
+    <div class="card-header-row">
+      <h3 class="card-title-black">Recent Transactions</h3>
+      <a href="/watchlist" class="card-link-more">View All</a>
+    </div>
+
+    <div class="transactions-list">
+      <!-- Item 1: Adobe Creative Cloud (-$59.99) -->
+      <div class="tx-row-item">
+        <div class="tx-left-col">
+          <div class="tx-logo-circle" style="color: #dc2626;">🅰️</div>
+          <div>
+            <div class="tx-name">Adobe Creative Cloud</div>
+            <div class="tx-time">Today, 09:42</div>
+          </div>
+        </div>
+        <span class="tx-status-pill pill-progress">In progress</span>
+        <span class="tx-card-mask">•••• 2841</span>
+        <span class="tx-amount neg">-$59.99</span>
+      </div>
+
+      <!-- Item 2: Stripe Payout ($187.50) -->
+      <div class="tx-row-item">
+        <div class="tx-left-col">
+          <div class="tx-logo-circle" style="color: #6366f1;">stripe</div>
+          <div>
+            <div class="tx-name">Stripe Payout</div>
+            <div class="tx-time">Today, 08:15</div>
+          </div>
+        </div>
+        <span class="tx-status-pill pill-completed">Completed</span>
+        <span class="tx-card-mask">•••• 9286</span>
+        <span class="tx-amount pos">$187.50</span>
+      </div>
+
+      <!-- Item 3: Swiggy Merchant Payment -->
+      <div class="tx-row-item">
+        <div class="tx-left-col">
+          <div class="tx-logo-circle" style="color: #f97316;">🍔</div>
+          <div>
+            <div class="tx-name">Swiggy Orders</div>
+            <div class="tx-time">Yesterday, 20:30</div>
+          </div>
+        </div>
+        <span class="tx-status-pill pill-completed">Completed</span>
+        <span class="tx-card-mask">•••• 1930</span>
+        <span class="tx-amount neg">-₹ 420.00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: QUAD GRID CARDS (GROCERIES, CLOTHES, CAFES, SPORT) -->
+  <div class="quad-cards-grid">
+    <!-- Card 1: Groceries ($604.36) -->
+    <div class="quad-card">
+      <div class="quad-top-row">
+        <span>Groceries</span>
+        <span>🛒</span>
+      </div>
+      <div>
+        <div class="quad-big-val">$604.36</div>
+        <div class="quad-delta-text text-orange">
+          <span>↗ 2.46% from last month</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Clothes and Shoes ($296.65) -->
+    <div class="quad-card">
+      <div class="quad-top-row">
+        <span>Clothes and Shoes</span>
+        <span>👕</span>
+      </div>
+      <div>
+        <div class="quad-big-val">$296.65</div>
+        <div class="quad-delta-text text-green">
+          <span>↘ 1.84% from last month</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Cafes and Restaurants -->
+    <div class="quad-card">
+      <div class="quad-top-row">
+        <span>Cafes and Restaurants</span>
+        <span>☕</span>
+      </div>
+      <div>
+        <div class="quad-big-val">$142.80</div>
+        <div class="quad-delta-text text-green">
+          <span>↘ 0.95% from last month</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Sport -->
+    <div class="quad-card">
+      <div class="quad-top-row">
+        <span>Sport</span>
+        <span>🏋️</span>
+      </div>
+      <div>
+        <div class="quad-big-val">$89.00</div>
+        <div class="quad-delta-text text-orange">
+          <span>↗ 1.12% from last month</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- END BOTTOM ROW -->
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/analyzer.js"></script>
+{% endblock %}

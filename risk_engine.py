@@ -5,7 +5,7 @@ and simulated anomaly scoring tailored to Indian digital payment schemes (NPCI U
 """
 
 import re
-from database import check_reported_handle
+from database import check_reported_handle, find_transaction_by_utr, check_reported_utr
 
 # Known suspicious keyword patterns in UPI usernames
 SUSPICIOUS_HANDLE_KEYWORDS = [
@@ -522,6 +522,199 @@ def analyze_card_loan_incident(offer_type, demanded_amount, contact_channel, urg
         "risk_score": final_score,
         "risk_level": risk_level,
         "risk_badge": risk_badge,
+        "triggered_rules": rules,
+        "action_items": list(dict.fromkeys(actions))
+    }
+
+def verify_utr_transaction(utr_number, claimed_amount=0, payment_app="Google Pay", proof_type="Screenshot shown by buyer", context_notes="", user_id=None):
+    """
+    Evaluates payment authenticity using UTR/Transaction Reference, amount, payment app, and proof type.
+    Detects fake payment screenshot apps (Spoof Paytm, FakePay), replayed UTRs, NPCI Julian day mismatches,
+    and cross-checks with linked bank account credit ledger.
+    """
+    clean_utr = re.sub(r'[^A-Za-z0-9]', '', str(utr_number or '').strip()).upper()
+    try:
+        amount_val = float(claimed_amount or 0)
+    except (ValueError, TypeError):
+        amount_val = 0.0
+
+    payment_app = (payment_app or "Google Pay").strip()
+    proof_type = (proof_type or "Screenshot shown by buyer").strip()
+    context_notes = (context_notes or "").strip()
+
+    if not clean_utr:
+        return {
+            "success": False,
+            "error": "Please provide a UTR or Transaction Reference number."
+        }
+
+    score = 0
+    rules = []
+    actions = []
+
+    # 1. Cross-check against linked bank account ledger in SQLite
+    bank_tx_hit = find_transaction_by_utr(clean_utr, user_id)
+    if bank_tx_hit and bank_tx_hit.get("tx_type") == "CREDIT":
+        rules.append({
+            "title": "✅ Confirmed Bank Account Credit Ledger Match",
+            "severity": "safe",
+            "description": f"Verified settlement found in your linked {bank_tx_hit.get('bank_name', 'Bank')} (•••• {str(bank_tx_hit.get('account_number', '9286'))[-4:]}) for ₹{float(bank_tx_hit.get('amount', 0)):,.2f} on {bank_tx_hit.get('tx_time', 'Recently')}.",
+            "impact": -80
+        })
+        actions.append("Payment has been officially cleared and credited to your bank account. Safe to proceed.")
+        return {
+            "success": True,
+            "utr_number": clean_utr,
+            "claimed_amount": amount_val,
+            "payment_app": payment_app,
+            "proof_type": proof_type,
+            "risk_score": 5,
+            "risk_level": "Safe / Verified",
+            "risk_badge": "safe",
+            "verdict_title": "VERIFIED PAYMENT CREDIT CONFIRMED",
+            "is_verified_in_bank": True,
+            "bank_credit_details": bank_tx_hit,
+            "triggered_rules": rules,
+            "action_items": actions
+        }
+
+    # 2. Check for Outbound Debit Match (Scammer claims it's credit, but victim sent money!)
+    if bank_tx_hit and bank_tx_hit.get("tx_type") == "DEBIT":
+        score += 70
+        rules.append({
+            "title": "⚠️ Outbound Debit Detected (Not an Inbound Credit)",
+            "severity": "critical",
+            "description": f"This transaction ID corresponds to a DEBIT (-₹{abs(float(bank_tx_hit.get('amount', 0))):,.2f}) deducted from your {bank_tx_hit.get('bank_name', 'Bank')}, not an incoming payment!",
+            "impact": 70
+        })
+        actions.append("Do NOT fulfill this order! Money was debited from your account rather than received.")
+
+    # 3. Dummy / Sequential / Repeating Pattern Check (Spoof APK apps)
+    is_all_same = bool(re.match(r'^(\w)\1+$', clean_utr))
+    dummy_patterns = [
+        "123456789012", "987654321098", "1234567890", "123456",
+        "012345678901", "112233445566", "111122223333", "999988887777"
+    ]
+    if is_all_same or clean_utr in dummy_patterns or clean_utr.startswith("000000"):
+        score += 70
+        rules.append({
+            "title": "Dummy / Fake Screenshot Generator UTR Pattern",
+            "severity": "critical",
+            "description": f"The reference '{clean_utr}' matches known dummy sequences produced by fake payment screenshot generator apps (FakePay, Spoof Paytm).",
+            "impact": 70
+        })
+        actions.append("Refuse to hand over goods or services immediately. The buyer is using a spoof APK screen generator.")
+
+    # 4. NPCI UPI 12-Digit Structure & Julian Day Validation
+    if clean_utr.isdigit():
+        if len(clean_utr) == 12:
+            julian_day_str = clean_utr[1:4]
+            julian_day = int(julian_day_str)
+
+            if julian_day == 0 or julian_day > 366:
+                score += 45
+                rules.append({
+                    "title": "NPCI Julian Day Checksum Mismatch",
+                    "severity": "high",
+                    "description": f"In official NPCI UPI architecture, digits 2-4 encode the day of the year (001 to 366). Found '{julian_day_str}' ({julian_day}), proving this UTR is mathematically synthetic.",
+                    "impact": 45
+                })
+            else:
+                rules.append({
+                    "title": "Valid NPCI 12-Digit UPI Structure",
+                    "severity": "info",
+                    "description": f"Matches standard NPCI 12-digit format with valid Julian day timestamp ({julian_day_str}).",
+                    "impact": -10
+                })
+        else:
+            score += 40
+            rules.append({
+                "title": f"Non-Standard UPI Reference Length ({len(clean_utr)} digits)",
+                "severity": "high",
+                "description": f"Standard Indian UPI UTRs must be exactly 12 numeric digits. Found {len(clean_utr)} digits, which is rejected by NPCI routing switches.",
+                "impact": 40
+            })
+    else:
+        # Alphanumeric format check (IMPS / NEFT / RTGS)
+        if len(clean_utr) < 10 or len(clean_utr) > 22:
+            score += 35
+            rules.append({
+                "title": f"Irregular Alphanumeric Reference Length ({len(clean_utr)} characters)",
+                "severity": "medium",
+                "description": "Standard Indian NEFT/IMPS/RTGS bank references are 12 to 22 alphanumeric characters.",
+                "impact": 35
+            })
+        else:
+            rules.append({
+                "title": "Standard Bank NetBanking / IMPS Format",
+                "severity": "info",
+                "description": "Alphanumeric reference follows typical Indian Core Banking System (CBS) transaction conventions.",
+                "impact": -10
+            })
+
+    # 5. Proof Vector & Fake Screenshot Analysis
+    if proof_type in ["Screenshot shown by buyer", "Screenshot on WhatsApp", "Soundbox Audio Only"]:
+        score += 25
+        rules.append({
+            "title": f"High-Risk Verification Vector: {proof_type}",
+            "severity": "high",
+            "description": "Over 82% of retail payment scams in India involve modified APKs that display genuine-looking payment ticks or mimic soundbox chimes without any bank transfer.",
+            "impact": 25
+        })
+        actions.append("Golden Rule: NEVER confirm payment or release goods based on a buyer's phone screen. Only your own official bank SMS or mobile banking app is valid proof.")
+
+    elif proof_type == "SMS from Mobile Number (+91 9...)":
+        score += 45
+        rules.append({
+            "title": "Spoofed SMS Credit Notification",
+            "severity": "critical",
+            "description": "Scammers send SMS messages from personal 10-digit mobile numbers formatted to look like bank credit alerts. Genuine banks only use registered 6-character TRAI sender headers (e.g. 'VM-HDFCBK', 'AD-SBIINB').",
+            "impact": 45
+        })
+        actions.append("Check the SMS sender header. If it's a 10-digit phone number, it is 100% fraudulent.")
+
+    # 6. Community Watchlist Check
+    blacklist_hit = check_reported_utr(clean_utr)
+    if blacklist_hit:
+        score += 55
+        rules.append({
+            "title": "Community Watchlist Match for Transaction Reference",
+            "severity": "critical",
+            "description": f"This transaction ID or recipient handle has been flagged in reported cyber fraud incidents ({blacklist_hit.get('category', 'Fraud')}).",
+            "impact": 55
+        })
+        actions.append("File a dispute with National Cyber Crime Reporting Portal (cybercrime.gov.in) if you experienced financial loss.")
+
+    # 7. Final Scoring & Verdict Calculation
+    final_score = max(0, min(100, score))
+    if final_score >= 65:
+        risk_level = "High Risk / Fraudulent"
+        risk_badge = "danger"
+        verdict_title = "CRITICAL SPOOFING / FAKE SCREENSHOT SIGNALS DETECTED"
+    elif final_score >= 26:
+        risk_level = "Caution / Unconfirmed"
+        risk_badge = "caution"
+        verdict_title = "UNVERIFIED TRANSACTION REFERENCE (NOT CREDITED)"
+    else:
+        risk_level = "Valid Syntax / Awaiting Settlement"
+        risk_badge = "safe"
+        verdict_title = "VALID UTR SYNTAX (CONFIRM WITH BANK APP)"
+
+    actions.append("Open your official mobile banking app (SBI YONO, HDFC Mobile, iMobile) and check your mini-statement.")
+    actions.append("Call the National Cyber Crime Helpline 1930 if you suspect fraudulent coercion.")
+
+    return {
+        "success": True,
+        "utr_number": clean_utr,
+        "claimed_amount": amount_val,
+        "payment_app": payment_app,
+        "proof_type": proof_type,
+        "risk_score": final_score,
+        "risk_level": risk_level,
+        "risk_badge": risk_badge,
+        "verdict_title": verdict_title,
+        "is_verified_in_bank": False,
+        "bank_credit_details": None,
         "triggered_rules": rules,
         "action_items": list(dict.fromkeys(actions))
     }

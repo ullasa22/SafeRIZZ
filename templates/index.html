@@ -234,6 +234,19 @@
 
     <!-- LEFT: FORM INPUTS -->
     <div class="analyzer-form-col">
+      <!-- Mode Switcher Tabs -->
+      <div class="analyzer-mode-switcher">
+        <button type="button" id="tab-mode-vpa" class="analyzer-tab-btn active-tab-btn">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+          <span>Recipient VPA Handle</span>
+        </button>
+        <button type="button" id="tab-mode-utr" class="analyzer-tab-btn">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          <span>Verify UTR / Txn ID</span>
+        </button>
+      </div>
+
+      <!-- FORM 1: RECIPIENT VPA ANALYZER -->
       <form id="analyzer-form">
         <div class="form-group-wrap">
           <label for="analyzer-upi" class="form-label-dark">Recipient UPI ID / VPA <span class="text-danger">*</span></label>
@@ -296,6 +309,61 @@
           <span>Evaluate Transaction Risk</span>
         </button>
       </form>
+
+      <!-- FORM 2: UTR / TRANSACTION ID VERIFIER -->
+      <form id="utr-verifier-form" class="hidden">
+        <div class="form-group-wrap">
+          <label for="utr-input" class="form-label-dark">UTR / Bank Transaction ID <span class="text-danger">*</span></label>
+          <input type="text" id="utr-input" class="sunset-input" placeholder="e.g. 432918294812 (12-digit UPI) or HDFC432918294812" required>
+          <div class="sample-chips-row">
+            <span class="chip-lbl">Try presets:</span>
+            <button type="button" class="sample-chip" id="preset-utr-spoof">⚠️ Spoof Paytm APK</button>
+            <button type="button" class="sample-chip" id="preset-utr-julian">❌ Julian Day Mismatch</button>
+            <button type="button" class="sample-chip" id="preset-utr-verified">✅ Confirmed HDFC Credit</button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group-wrap">
+            <label for="utr-amount" class="form-label-dark">Claimed Amount (₹)</label>
+            <input type="number" id="utr-amount" class="sunset-input" placeholder="5000" min="0">
+          </div>
+          <div class="form-group-wrap">
+            <label for="utr-app" class="form-label-dark">Claimed Payment App</label>
+            <select id="utr-app" class="sunset-select">
+              <option value="Google Pay">Google Pay (GPay)</option>
+              <option value="PhonePe">PhonePe</option>
+              <option value="Paytm">Paytm</option>
+              <option value="BHIM UPI">BHIM UPI</option>
+              <option value="CRED">CRED</option>
+              <option value="HDFC Bank">HDFC PayZapp / NetBanking</option>
+              <option value="SBI Yono">SBI Yono / NetBanking</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group-wrap">
+          <label for="utr-proof" class="form-label-dark">How was payment proved to you? <span class="text-danger">*</span></label>
+          <select id="utr-proof" class="sunset-select">
+            <option value="Screenshot shown by buyer">Screenshot shown on buyer's screen (High Risk: Spoof APKs)</option>
+            <option value="Screenshot on WhatsApp">Screenshot forwarded on WhatsApp/Telegram</option>
+            <option value="SMS from Mobile Number (+91 9...)">SMS from personal 10-digit phone number (Spoof SMS)</option>
+            <option value="Official Bank SMS (e.g. VM-HDFCBK)">Official Bank SMS with alphanumeric TRAI header</option>
+            <option value="Verified Mobile Banking App">Directly verified in my linked banking app</option>
+            <option value="Soundbox Audio Only">Soundbox audio chime only</option>
+          </select>
+        </div>
+
+        <div class="form-group-wrap">
+          <label for="utr-notes" class="form-label-dark">Context / Merchant Note</label>
+          <input type="text" id="utr-notes" class="sunset-input" placeholder="e.g. 'Buyer showed green tick on Paytm app for grocery purchase'">
+        </div>
+
+        <button type="submit" id="utr-submit-btn" class="sunset-black-pill-btn w-full">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Verify Payment Reference & Settlement</span>
+        </button>
+      </form>
     </div>
 
     <!-- RIGHT: DYNAMIC OUTPUT PANEL -->
@@ -305,7 +373,7 @@
         <div style="font-size: 2.8rem; margin-bottom: 0.5rem;">🛡️</div>
         <h4 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.35rem;">Awaiting Analysis</h4>
         <p style="font-size: 0.85rem; color: #64748b; max-width: 380px; margin: 0 auto;">
-          Fill in the transaction parameters on the left or click a preset to evaluate risk heuristics, NPCI rules, and community blacklists.
+          Fill in the transaction parameters or enter a UTR reference on the left to evaluate risk heuristics, NPCI rules, and community blacklists.
         </p>
       </div>
 
@@ -313,11 +381,22 @@
       <div id="analyzer-result-panel" class="output-result-panel hidden">
         <div class="result-header-flex">
           <div>
-            <span class="vpa-lbl">Target Recipient VPA</span>
+            <span class="vpa-lbl" id="res-target-label">Target Recipient VPA</span>
             <div id="res-upi-id" class="vpa-id-text">user@okaxis</div>
           </div>
           <div id="res-badge" class="risk-badge-pill badge-danger">
             <span id="res-badge-text">HIGH RISK</span>
+          </div>
+        </div>
+
+        <!-- Bank Ledger Match Callout -->
+        <div id="res-bank-match-box" class="bank-match-alert hidden">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <span id="res-bank-match-icon" style="font-size: 1.4rem; line-height: 1;">🏦</span>
+            <div>
+              <strong id="res-bank-match-title" style="color: #15803d; font-size: 0.92rem;">Official Bank Credit Confirmed</strong>
+              <p id="res-bank-match-desc" style="font-size: 0.82rem; margin-top: 2px; color: #166534; line-height: 1.4;"></p>
+            </div>
           </div>
         </div>
 

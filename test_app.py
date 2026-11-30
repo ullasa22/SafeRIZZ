@@ -240,5 +240,57 @@ class TestMultiPageSafeRIZZ(unittest.TestCase):
 
         print("✓ Test 9 Passed: Bank account linking, IFSC validation, freeze/unfreeze shield, and limits verified.")
 
+    def test_10_utr_verification(self):
+        """Test UTR and Bank Transaction ID fraud detection and bank credit ledger cross-referencing."""
+        # Case A: Missing UTR number
+        res_empty = self.client.post('/api/verify-utr', data=json.dumps({"utr_number": ""}), content_type='application/json')
+        self.assertEqual(res_empty.status_code, 400)
+
+        # Case B: Spoofed fake APK dummy sequence (FakePay / Spoof Paytm)
+        res_spoof = self.client.post('/api/verify-utr', data=json.dumps({
+            "utr_number": "123456789012",
+            "claimed_amount": 5000,
+            "payment_app": "Paytm",
+            "proof_type": "Screenshot shown by buyer",
+            "context_notes": "Buyer showed green tick on Paytm app for grocery purchase"
+        }), content_type='application/json')
+        self.assertEqual(res_spoof.status_code, 200)
+        data_spoof = json.loads(res_spoof.data)
+        self.assertTrue(data_spoof['success'])
+        ver_spoof = data_spoof['verification']
+        self.assertGreaterEqual(ver_spoof['risk_score'], 65)
+        self.assertEqual(ver_spoof['risk_badge'], 'danger')
+        self.assertTrue(any('Dummy / Fake Screenshot' in r['title'] for r in ver_spoof['triggered_rules']))
+
+        # Case C: Julian Day Checksum Mismatch (Day 999 is impossible)
+        res_julian = self.client.post('/api/verify-utr', data=json.dumps({
+            "utr_number": "499912345678",
+            "claimed_amount": 15000,
+            "payment_app": "Google Pay",
+            "proof_type": "Screenshot on WhatsApp"
+        }), content_type='application/json')
+        self.assertEqual(res_julian.status_code, 200)
+        ver_julian = json.loads(res_julian.data)['verification']
+        self.assertTrue(any('Julian Day' in r['title'] for r in ver_julian['triggered_rules']))
+
+        # Case D: Confirmed Credit in Emma Watson's Linked Bank Ledger
+        # First log in as Emma
+        self.client.post('/api/auth/demo-login')
+        res_credit = self.client.post('/api/verify-utr', data=json.dumps({
+            "utr_number": "HDFC432918294812",
+            "claimed_amount": 187.50,
+            "payment_app": "HDFC Bank",
+            "proof_type": "Official Bank SMS (e.g. VM-HDFCBK)"
+        }), content_type='application/json')
+        self.assertEqual(res_credit.status_code, 200)
+        ver_credit = json.loads(res_credit.data)['verification']
+        self.assertTrue(ver_credit['is_verified_in_bank'])
+        self.assertEqual(ver_credit['risk_badge'], 'safe')
+        self.assertLessEqual(ver_credit['risk_score'], 15)
+        self.assertEqual(ver_credit['verdict_title'], 'VERIFIED PAYMENT CREDIT CONFIRMED')
+        self.assertIsNotNone(ver_credit['bank_credit_details'])
+
+        print("✓ Test 10 Passed: UTR spoof APK detection, Julian day validation, and bank credit ledger match verified.")
+
 if __name__ == '__main__':
     unittest.main()

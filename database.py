@@ -5,6 +5,7 @@ Uses SQLite for persistent storage of reported handles, analysis logs, and scam 
 
 import sqlite3
 import os
+import re
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -101,10 +102,17 @@ def init_db():
             status TEXT DEFAULT 'Completed',
             recipient_vpa TEXT,
             tx_time TEXT,
+            utr_number TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         )
     """)
+
+    # Ensure utr_number column exists if table was already created
+    try:
+        cursor.execute("ALTER TABLE user_transactions ADD COLUMN utr_number TEXT")
+    except Exception:
+        pass
 
     # Check if users table has data; if not, seed default user Emma Watson
     cursor.execute("SELECT COUNT(*) FROM users")
@@ -151,6 +159,14 @@ def init_db():
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, demo_txs)
         conn.commit()
+
+    # Backfill / ensure valid UTR numbers exist on demo transactions for verification
+    cursor.execute("UPDATE user_transactions SET utr_number = '432918294812' WHERE title LIKE '%Adobe%' AND (utr_number IS NULL OR utr_number = '')")
+    cursor.execute("UPDATE user_transactions SET utr_number = 'HDFC432918294812' WHERE title LIKE '%Stripe%' AND (utr_number IS NULL OR utr_number = '')")
+    cursor.execute("UPDATE user_transactions SET utr_number = '432918294819' WHERE title LIKE '%Swiggy%' AND (utr_number IS NULL OR utr_number = '')")
+    cursor.execute("UPDATE user_transactions SET utr_number = 'SBIN000293847291' WHERE title LIKE '%Salary%' AND (utr_number IS NULL OR utr_number = '')")
+    cursor.execute("UPDATE user_transactions SET utr_number = '432918294899' WHERE title LIKE '%BESCOM%' AND (utr_number IS NULL OR utr_number = '')")
+    conn.commit()
 
     # Check if reported_handles has data; if not, seed realistic Indian UPI fraud data
     cursor.execute("SELECT COUNT(*) FROM reported_handles")
@@ -711,6 +727,54 @@ def get_user_portfolio_summary(user_id):
     stats["primary_account"] = dict(primary) if primary else None
     conn.close()
     return stats
+
+def find_transaction_by_utr(utr_number, user_id=None):
+    """Search user transactions for a matching UTR or transaction reference."""
+    if not utr_number:
+        return None
+    utr_clean = re.sub(r'[^A-Za-z0-9]', '', str(utr_number).strip()).upper()
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    if user_id:
+        cursor.execute("""
+            SELECT t.*, b.bank_name, b.account_number 
+            FROM user_transactions t
+            LEFT JOIN bank_accounts b ON t.account_id = b.id
+            WHERE t.user_id = ? AND (
+                UPPER(COALESCE(t.utr_number, '')) = ? OR 
+                UPPER(t.title) LIKE ? OR 
+                UPPER(COALESCE(t.recipient_vpa, '')) LIKE ?
+            ) LIMIT 1
+        """, (user_id, utr_clean, f"%{utr_clean}%", f"%{utr_clean}%"))
+    else:
+        cursor.execute("""
+            SELECT t.*, b.bank_name, b.account_number 
+            FROM user_transactions t
+            LEFT JOIN bank_accounts b ON t.account_id = b.id
+            WHERE UPPER(COALESCE(t.utr_number, '')) = ? OR 
+                  UPPER(t.title) LIKE ? OR 
+                  UPPER(COALESCE(t.recipient_vpa, '')) LIKE ?
+            LIMIT 1
+        """, (utr_clean, f"%{utr_clean}%", f"%{utr_clean}%"))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def check_reported_utr(utr_number):
+    """Check if a UTR number is mentioned in any reported scam reports."""
+    if not utr_number:
+        return None
+    utr_clean = re.sub(r'[^A-Za-z0-9]', '', str(utr_number).strip()).upper()
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT * FROM reported_handles 
+        WHERE UPPER(description) LIKE ? OR UPPER(upi_id) LIKE ?
+        LIMIT 1
+    """, (f"%{utr_clean}%", f"%{utr_clean}%"))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
 
 if __name__ == "__main__":
     init_db()

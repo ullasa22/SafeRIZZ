@@ -13,7 +13,7 @@ from database import (
     update_account_limit, set_primary_account, delete_bank_account,
     get_user_transactions, get_user_portfolio_summary
 )
-from risk_engine import analyze_upi_transaction, analyze_banking_incident, analyze_card_loan_incident
+from risk_engine import analyze_upi_transaction, analyze_banking_incident, analyze_card_loan_incident, verify_utr_transaction
 
 app = Flask(__name__)
 app.secret_key = "saferizz-defense-secret-key-2026-fintech"
@@ -458,6 +458,34 @@ def api_analyze_cards():
             context_notes=context_notes
         )
         return jsonify({"success": True, "analysis": result})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route("/api/verify-utr", methods=["POST"])
+def api_verify_utr():
+    """Verify payment authenticity using UTR or transaction ID."""
+    try:
+        data = request.get_json() or {}
+        utr_number = data.get("utr_number", "").strip()
+        claimed_amount = data.get("claimed_amount", 0)
+        payment_app = data.get("payment_app", "Google Pay")
+        proof_type = data.get("proof_type", "Screenshot shown by buyer")
+        context_notes = data.get("context_notes", "")
+        user_id = session.get("user_id")
+
+        if not utr_number:
+            return jsonify({"success": False, "error": "UTR or Transaction ID is required."}), 400
+
+        result = verify_utr_transaction(
+            utr_number=utr_number,
+            claimed_amount=claimed_amount,
+            payment_app=payment_app,
+            proof_type=proof_type,
+            context_notes=context_notes,
+            user_id=user_id
+        )
+
+        return jsonify({"success": True, "verification": result})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
